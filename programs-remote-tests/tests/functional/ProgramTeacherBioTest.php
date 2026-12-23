@@ -30,16 +30,16 @@ class ProgramTeacherBioTest extends \Codeception\Test\Unit
         );
     }
 
-    public function testLinksWithNoTextOrAnUnsafeAddressAreNotPrinted()
+    public function testOddLinksDoNotLeakIntoTheBio()
     {
         $html = $this->renderProgramWithBio(
-            '<p>One <a href="https://example.com/photo"><img src="photo.jpg"></a> two <a href="javascript:alert(1)" onclick="alert(1)">three</a>.</p>'
+            '<p>One <a href="https://example.com/photo"><img src="photo.jpg"></a> two <a href="javascript:alert(1)" onclick="alert(1)">three</a>. <a name="top">Bookmark</a></p>'
         );
 
         $this->assertStringNotContainsString('https://example.com/photo', $html);
         $this->assertStringNotContainsString('javascript:', $html);
         $this->assertStringNotContainsString('onclick', $html);
-        $this->assertStringContainsString('three</a>.', $html);
+        $this->assertStringContainsString('three</a>. Bookmark', $html);
     }
 
     private function renderProgramWithBio($bio)
