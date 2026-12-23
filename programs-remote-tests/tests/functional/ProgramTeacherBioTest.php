@@ -30,6 +30,19 @@ class ProgramTeacherBioTest extends \Codeception\Test\Unit
         );
     }
 
+    public function testBioStopsAt200WordsUnderAHigherLimit()
+    {
+        $options = new ReflectionProperty('RS_Connect', 'options');
+        $original_options = $options->getValue($GLOBALS['RS_Connect']);
+        $options->setValue($GLOBALS['RS_Connect'], array('rs_template' => array('limit_description' => 300)));
+
+        $html = $this->renderProgramWithBio('<p><a href="https://example.com/a">first</a>'.str_repeat(' word', 250).'</p>');
+
+        $options->setValue($GLOBALS['RS_Connect'], $original_options);
+        $this->assertStringContainsString('<a href="https://example.com/a">first</a>', $html);
+        $this->assertSame(199, substr_count($html, ' word'));
+    }
+
     public function testOddLinksDoNotLeakIntoTheBio()
     {
         $html = $this->renderProgramWithBio(

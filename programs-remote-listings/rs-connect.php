@@ -325,7 +325,8 @@ class RS_Connect
             return preg_replace('/\S(.*\S)?/s', $add_marker($open_tag).'$0'.$add_marker('</a>'), $text, 1);
         }, $html);
 
-        return force_balance_tags(strtr($this->excerpt($html), $tags));
+        // The feed's plain bio stops at 200 words, so the bio with links does too
+        return force_balance_tags(strtr($this->excerpt(wp_trim_words($html, 200)), $tags));
     }
 
     public function enqueue_header_items()
