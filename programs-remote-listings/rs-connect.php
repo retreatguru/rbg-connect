@@ -302,7 +302,7 @@ class RS_Connect
     }
 
     /**
-     * excerpt() with the links kept. wp_trim_words() strips every tag, so each link tag goes through it as one
+     * excerpt() with the text links kept. wp_trim_words() strips every tag, so each link tag goes through it as one
      * private-use character attached to the link's text, which leaves the word count alone.
      */
     public function excerpt_with_links($html)
@@ -318,7 +318,7 @@ class RS_Connect
         $html = preg_replace_callback('#(<a\b[^>]*>)(.*?)</a>#is', function ($link) use ($add_marker) {
             $text = strip_tags($link[2]);
             $open_tag = wp_kses($link[1], array('a' => array('href' => true, 'target' => true, 'rel' => true)));
-            if (strpos($open_tag, 'href=') === false) {
+            if (stripos($open_tag, 'href=') === false) {
                 return $text;
             }
 
