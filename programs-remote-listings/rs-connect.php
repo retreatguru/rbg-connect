@@ -318,7 +318,7 @@ class RS_Connect
         $html = preg_replace_callback('#(<a\b[^>]*>)(.*?)</a>#is', function ($link) use ($add_marker) {
             $text = strip_tags($link[2]);
             $open_tag = wp_kses($link[1], array('a' => array('href' => true, 'target' => true, 'rel' => true)));
-            if (trim($text) === '' || strpos($open_tag, 'href=') === false) {
+            if (strpos($open_tag, 'href=') === false) {
                 return $text;
             }
 
