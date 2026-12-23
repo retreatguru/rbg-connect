@@ -3,7 +3,7 @@
 /*
 Plugin Name: Retreat Booking Guru Connect
 Description: Connect to Retreat Booking Guru to show program listings on your site and link to registration forms.
-Version: 2.3.4
+Version: 2.3.5
 Author: Retreat Guru
 Author URI: http://retreat.guru/booking
 */
@@ -13,7 +13,7 @@ class RS_Connect
     protected $options = null;
     protected $program = null;
     public $plugin_dir = null;
-    public static $plugin_version = 'wp2.3.4'; // todo: always update this with wp + the plugin Version set above
+    public static $plugin_version = 'wp2.3.5'; // todo: always update this with wp + the plugin Version set above
 
     public function __construct()
     {
@@ -299,6 +299,34 @@ class RS_Connect
         $limit = ! empty($this->options['rs_template']['limit_description']) ? $this->options['rs_template']['limit_description'] : 100;
 
         return wp_trim_words($description, $limit);
+    }
+
+    /**
+     * excerpt() with the links kept. wp_trim_words() strips every tag, so each link tag goes through it as one
+     * private-use character attached to the link's text, which leaves the word count alone.
+     */
+    public function excerpt_with_links($html)
+    {
+        $tags = array();
+        $add_marker = function ($tag) use (&$tags) {
+            $marker = html_entity_decode('&#'.(0x100000 + count($tags)).';', ENT_NOQUOTES, 'UTF-8');
+            $tags[$marker] = $tag;
+
+            return $marker;
+        };
+
+        $html = preg_replace_callback('#(<a\b[^>]*>)(.*?)</a>#is', function ($link) use ($add_marker) {
+            $text = strip_tags($link[2]);
+            if (trim($text) === '') {
+                return $text;
+            }
+
+            $open_tag = wp_kses($link[1], array('a' => array('href' => true, 'target' => true, 'rel' => true)));
+
+            return preg_replace('/\S(.*\S)?/s', $add_marker($open_tag).'$0'.$add_marker('</a>'), $text, 1);
+        }, $html);
+
+        return force_balance_tags(strtr($this->excerpt($html), $tags));
     }
 
     public function enqueue_header_items()
