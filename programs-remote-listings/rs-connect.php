@@ -3,7 +3,7 @@
 /*
 Plugin Name: Retreat Booking Guru Connect
 Description: Connect to Retreat Booking Guru to show program listings on your site and link to registration forms.
-Version: 2.3.4
+Version: 2.3.5
 Author: Retreat Guru
 Author URI: http://retreat.guru/booking
 */
@@ -13,7 +13,7 @@ class RS_Connect
     protected $options = null;
     protected $program = null;
     public $plugin_dir = null;
-    public static $plugin_version = 'wp2.3.4'; // todo: always update this with wp + the plugin Version set above
+    public static $plugin_version = 'wp2.3.5'; // todo: always update this with wp + the plugin Version set above
 
     public function __construct()
     {
@@ -296,9 +296,25 @@ class RS_Connect
 
     public function excerpt($description)
     {
-        $limit = ! empty($this->options['rs_template']['limit_description']) ? $this->options['rs_template']['limit_description'] : 100;
+        return wp_trim_words($description, $this->get_description_limit());
+    }
 
-        return wp_trim_words($description, $limit);
+    /** excerpt() with the links kept: wp_trim_words() strips every tag, so this counts the words itself. */
+    public function excerpt_with_links($html)
+    {
+        // The feed's plain bio stops at 200 words, so the bio with links does too
+        $limit = min($this->get_description_limit(), 200);
+        $html = wp_kses($html, array('a' => array('href' => true, 'target' => true, 'rel' => true)));
+        $html = preg_replace('#<a\b[^>]*>\s*</a>#i', '', $html); // a linked image is an empty link by now
+        $words = preg_split('/[\n\r\t ]+(?![^<>]*>)/', $html, $limit + 1, PREG_SPLIT_NO_EMPTY);
+        $more = count($words) > $limit ? '&hellip;' : '';
+
+        return force_balance_tags(implode(' ', array_slice($words, 0, $limit)).$more);
+    }
+
+    private function get_description_limit()
+    {
+        return ! empty($this->options['rs_template']['limit_description']) ? (int) $this->options['rs_template']['limit_description'] : 100;
     }
 
     public function enqueue_header_items()

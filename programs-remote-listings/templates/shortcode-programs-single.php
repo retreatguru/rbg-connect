@@ -128,7 +128,7 @@ if (is_array($shortcode_atts)) extract($shortcode_atts); ?>
                     $teacher_id = ! empty($teacher->ID) ? $teacher->ID : '';
                     $teacher_slug = ! empty($teacher->slug) ? $teacher->slug : '';
                     $teacher_name = ! empty($teacher->name) ? $teacher->name : '';
-                    $teacher_text = ! empty($teacher->text) ? $teacher->text : '';
+                    $teacher_text = ! empty($teacher->post_content) ? $teacher->post_content : '';
                     $teacher_image = $teacher->photo_details->{$image_size} ?? null;
                     $teacher_url = $RS_Connect->get_page_url('teachers') . $teacher_id . '/' . $teacher_slug;
                     ?>
@@ -143,7 +143,7 @@ if (is_array($shortcode_atts)) extract($shortcode_atts); ?>
                         <?php endif; ?>
                         <div class="rs-teachers-content">
                             <a href="<?php echo $teacher_url; ?>"><strong><?php echo $teacher_name; ?></strong></a><br/>
-                            <?php echo $RS_Connect->excerpt($teacher_text); ?>
+                            <?php echo $RS_Connect->excerpt_with_links($teacher_text); ?>
                             <br/><a href="<?php echo $teacher_url; ?>">Learn more about <?php echo $teacher_name; ?></a>
                         </div>
                     </div>
