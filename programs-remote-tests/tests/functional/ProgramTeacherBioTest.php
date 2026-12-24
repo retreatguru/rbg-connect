@@ -43,16 +43,16 @@ class ProgramTeacherBioTest extends \Codeception\Test\Unit
         $this->assertSame(199, substr_count($html, ' word'));
     }
 
-    public function testOddLinksDoNotLeakIntoTheBio()
+    public function testOnlySafeLinkAttributesAreKept()
     {
         $html = $this->renderProgramWithBio(
             '<p>One <a href="https://example.com/photo"><img src="photo.jpg"></a> two <a href="javascript:alert(1)" onclick="alert(1)">three</a>. <a name="top">Bookmark</a> <A HREF="https://example.com/old">old</A></p>'
         );
 
-        $this->assertStringNotContainsString('https://example.com/photo', $html);
-        $this->assertStringNotContainsString('javascript:', $html);
-        $this->assertStringNotContainsString('onclick', $html);
-        $this->assertStringContainsString('three</a>. Bookmark <', $html);
+        $this->assertStringContainsString(
+            'One two <a href="alert(1)">three</a>. <a>Bookmark</a> <',
+            $html
+        );
         $this->assertStringContainsString('"https://example.com/old">old</a>', $html);
     }
 

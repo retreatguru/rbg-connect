@@ -296,37 +296,25 @@ class RS_Connect
 
     public function excerpt($description)
     {
-        $limit = ! empty($this->options['rs_template']['limit_description']) ? $this->options['rs_template']['limit_description'] : 100;
-
-        return wp_trim_words($description, $limit);
+        return wp_trim_words($description, $this->get_description_limit());
     }
 
-    /**
-     * excerpt() with the text links kept. wp_trim_words() strips every tag, so each link tag goes through it as one
-     * private-use character attached to the link's text, which leaves the word count alone.
-     */
+    /** excerpt() with the links kept: wp_trim_words() strips every tag, so this counts the words itself. */
     public function excerpt_with_links($html)
     {
-        $tags = array();
-        $add_marker = function ($tag) use (&$tags) {
-            $marker = html_entity_decode('&#'.(0x100000 + count($tags)).';', ENT_NOQUOTES, 'UTF-8');
-            $tags[$marker] = $tag;
-
-            return $marker;
-        };
-
-        $html = preg_replace_callback('#(<a\b[^>]*>)(.*?)</a>#is', function ($link) use ($add_marker) {
-            $text = strip_tags($link[2]);
-            $open_tag = wp_kses($link[1], array('a' => array('href' => true, 'target' => true, 'rel' => true)));
-            if (stripos($open_tag, 'href=') === false) {
-                return $text;
-            }
-
-            return preg_replace('/\S(.*\S)?/s', $add_marker($open_tag).'$0'.$add_marker('</a>'), $text, 1);
-        }, $html);
-
         // The feed's plain bio stops at 200 words, so the bio with links does too
-        return force_balance_tags(strtr($this->excerpt(wp_trim_words($html, 200)), $tags));
+        $limit = min($this->get_description_limit(), 200);
+        $html = wp_kses($html, array('a' => array('href' => true, 'target' => true, 'rel' => true)));
+        $html = preg_replace('#<a\b[^>]*>\s*</a>#i', '', $html); // a linked image is an empty link by now
+        $words = preg_split('/[\n\r\t ]+(?![^<>]*>)/', $html, $limit + 1, PREG_SPLIT_NO_EMPTY);
+        $more = count($words) > $limit ? '&hellip;' : '';
+
+        return force_balance_tags(implode(' ', array_slice($words, 0, $limit)).$more);
+    }
+
+    private function get_description_limit()
+    {
+        return ! empty($this->options['rs_template']['limit_description']) ? (int) $this->options['rs_template']['limit_description'] : 100;
     }
 
     public function enqueue_header_items()
