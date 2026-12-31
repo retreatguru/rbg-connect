@@ -305,7 +305,8 @@ class RS_Connect
         // The feed's plain bio stops at 200 words, so the bio with links does too
         $limit = min($this->get_description_limit(), 200);
         $html = wp_kses($html, array('a' => array('href' => true, 'target' => true, 'rel' => true)));
-        $html = preg_replace('#<a\b[^>]*>\s*</a>#i', '', $html); // a linked image is an empty link by now
+        // wp_kses() keeps comments, linked images as empty links, and links with no address
+        $html = preg_replace(array('#<!--.*?-->#s', '#<a\b[^>]*>\s*</a>#i', '#<a\b(?![^>]*\shref=)[^>]*>#i'), '', $html);
         $words = preg_split('/[\n\r\t ]+(?![^<>]*>)/', $html, $limit + 1, PREG_SPLIT_NO_EMPTY);
         $more = count($words) > $limit ? '&hellip;' : '';
 

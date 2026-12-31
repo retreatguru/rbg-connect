@@ -20,7 +20,7 @@ class ProgramTeacherBioTest extends \Codeception\Test\Unit
 
         $this->assertStringContainsString(
             $words.' <a href="https://example.com/cut">first&hellip;</a>',
-            $this->renderProgramWithBio('<p>'.$words.' <a href="https://example.com/cut">first second</a> hidden</p>'),
+            $this->renderProgramWithBio('<!-- wp:paragraph --> <p>'.$words.' <a href="https://example.com/cut">first second</a> hidden</p>'),
             'A link cut by the limit is closed'
         );
         $this->assertStringContainsString(
@@ -46,11 +46,11 @@ class ProgramTeacherBioTest extends \Codeception\Test\Unit
     public function testOnlySafeLinkAttributesAreKept()
     {
         $html = $this->renderProgramWithBio(
-            '<p>One <a href="https://example.com/photo"><img src="photo.jpg"></a> two <a href="javascript:alert(1)" onclick="alert(1)">three</a>. <a name="top">Bookmark</a> <A HREF="https://example.com/old">old</A></p>'
+            '<p><!--more-->One <a href="https://example.com/photo"><img src="photo.jpg"></a> two <a href="javascript:alert(1)" onclick="alert(1)">three</a>. <a name="top">Bookmark</a> <A HREF="https://example.com/old">old</A></p>'
         );
 
         $this->assertStringContainsString(
-            'One two <a href="alert(1)">three</a>. <a>Bookmark</a> <',
+            'One two <a href="alert(1)">three</a>. Bookmark <',
             $html
         );
         $this->assertStringContainsString('"https://example.com/old">old</a>', $html);
