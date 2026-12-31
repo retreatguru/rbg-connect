@@ -45,6 +45,7 @@ jobs:
             command: |
               cd /var/www/programs-remote-tests
               vendor/bin/codecept run unit
+              vendor/bin/codecept run functional
               vendor/bin/codecept run acceptance
 
         - store_artifacts:
